@@ -1,0 +1,50 @@
+---
+import HeroDialogue from "@components/layout/HeroDialogue.astro";
+import HomeBlinds from "@components/layout/HomeBlinds.astro";
+import HomeDataLayer from "@components/layout/HomeContentLanding.astro";
+import HomeHero from "@components/layout/HomeHero.astro";
+import SiteStructuredData from "@/components/seo/SiteStructuredData.astro";
+import { siteConfig } from "@/config";
+import MainGridLayout from "@/layouts/MainGridLayout.astro";
+import { url } from "@/utils/url-utils";
+import "@/styles/components/home-data-layer.css";
+import "@/styles/components/home-hero-dialogue.css";
+import "@/styles/components/home-hero.css";
+import "@/styles/components/home-section.css";
+import "@/styles/components/home-mobile.css";
+import "@/styles/components/home-blinds.css";
+import "@/styles/components/home-content-landing.css";
+---
+
+<MainGridLayout
+	title="技术与生活记录"
+	description={siteConfig.description}
+	hasOwnH1={true}
+>
+	<SiteStructuredData slot="head" />
+	<!-- 封面副标题的手写字体只在首页用到，提前拉取避免首屏出现楷体回退再换字 -->
+	<link
+		slot="head"
+		rel="preload"
+		href={url("/fonts/hong-lei-zhuo-shu-cover-note.woff2")}
+		as="font"
+		type="font/woff2"
+		crossorigin
+	/>
+	<div class="home-page">
+		<script is:inline>
+			try {
+				if (sessionStorage.getItem("blog-cover-seen") === "1") {
+					document.documentElement.dataset.blogCoverSeen = "1";
+				}
+			} catch { /* 存储不可用时仍可正常访问首页 */ }
+		</script>
+		<div class="home-cover-stage">
+			<HomeDataLayer />
+			<HomeHero />
+		</div>
+		{/* 左下角角色是 sticky 的，必须排在第二层之后，才会一路停到第二层底部 */}
+		<HeroDialogue />
+		<HomeBlinds />
+	</div>
+</MainGridLayout>

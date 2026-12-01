@@ -1,0 +1,93 @@
+---
+interface Props {
+	title: string;
+	note?: string;
+	puzzleViewBox: string;
+}
+
+const { title, note, puzzleViewBox } = Astro.props;
+const COVER_COLUMNS = 6;
+const COVER_ROWS = 6;
+
+const tiles = Array.from(
+	{ length: COVER_COLUMNS * COVER_ROWS },
+	(_, index) => ({
+		column: index % COVER_COLUMNS,
+		row: Math.floor(index / COVER_COLUMNS),
+	}),
+);
+
+// 相邻拼图共享同一条边，边的朝向由行列确定，外边保持平直。
+const edgeDirection = (row: number, column: number): number =>
+	(row * 7 + column * 11 + row * column) % 3 === 0 ? 1 : -1;
+const piecePath = (row: number, column: number): string => {
+	const a = 0.0968;
+	const b = 0.9032;
+	const d = 0.045;
+	const top = row === 0 ? 0 : edgeDirection(row - 1, column) * d;
+	const bottom = row === COVER_ROWS - 1 ? 0 : edgeDirection(row, column) * d;
+	const left = column === 0 ? 0 : edgeDirection(row, column - 1) * d;
+	const right = column === COVER_COLUMNS - 1 ? 0 : edgeDirection(row, column) * d;
+	return `M ${a} ${a} H .35 Q .38 ${a} .4 ${a + top} Q .5 ${a + 2 * top} .6 ${a + top} Q .62 ${a} .65 ${a} H ${b} V .35 Q ${b} .38 ${b + right} .4 Q ${b + 2 * right} .5 ${b + right} .6 Q ${b} .62 ${b} .65 V ${b} H .65 Q .62 ${b} .6 ${b + bottom} Q .5 ${b + 2 * bottom} .4 ${b + bottom} Q .38 ${b} .35 ${b} H ${a} V .65 Q ${a} .62 ${a + left} .6 Q ${a + 2 * left} .5 ${a + left} .4 Q ${a} .38 ${a} .35 Z`;
+};
+
+const coverStyle = [
+	`--cover-columns: ${COVER_COLUMNS}`,
+	`--cover-rows: ${COVER_ROWS}`,
+	// 两面以整组卡片为画布，卡缝收拢时印花位置也随轨道尺寸更新。
+	`--cover-print-width: ${(COVER_COLUMNS / 1.24) * 100}%`,
+	`--cover-print-height: ${(COVER_ROWS / 1.24) * 100}%`,
+].join(";");
+---
+
+<div
+	class="home-hero__cover"
+	data-hero-cover
+	aria-hidden="true"
+	style={coverStyle}
+>
+	<svg class="home-hero__cover-defs" aria-hidden="true" focusable="false">
+		<defs>
+			{tiles.map((tile) => (
+				<clipPath id={`cover-puzzle-${tile.row}-${tile.column}`} clipPathUnits="objectBoundingBox">
+					<path d={piecePath(tile.row, tile.column)} />
+				</clipPath>
+			))}
+		</defs>
+	</svg>
+	<div class="home-hero__cover-grid">
+		{
+			tiles.map((tile) => (
+				<div
+					class="home-hero__cover-tile"
+					style={[
+						`--cover-offset-x: ${(-(tile.column + 0.12) / 1.24) * 100}%;`,
+						`--cover-offset-y: ${(-(tile.row + 0.12) / 1.24) * 100}%;`,
+						`--cover-piece-clip: url(#cover-puzzle-${tile.row}-${tile.column});`,
+					].join(" ")}
+				>
+					<div class="home-hero__cover-card" data-hero-cover-card>
+						<div class="home-hero__cover-face home-hero__cover-front">
+							<span class="home-hero__cover-print">
+								<span class="home-hero__cover-title">{title}</span>
+								{note && <span class="home-hero__cover-note">{note}</span>}
+							</span>
+							<svg class="home-hero__piece-outline" viewBox="0 0 1 1" preserveAspectRatio="none" aria-hidden="true"><path d={piecePath(tile.row, tile.column)} vector-effect="non-scaling-stroke" /></svg>
+						</div>
+						<div class="home-hero__cover-face home-hero__cover-back">
+							<svg
+								class="home-hero__cover-seams"
+								viewBox={puzzleViewBox}
+								preserveAspectRatio="xMidYMid slice"
+								aria-hidden="true"
+								focusable="false"
+							>
+								<use href="#home-hero-puzzle-seams" />
+							</svg>
+						</div>
+					</div>
+				</div>
+			))
+		}
+	</div>
+</div>

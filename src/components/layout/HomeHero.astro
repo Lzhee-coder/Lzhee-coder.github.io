@@ -1,0 +1,26 @@
+---
+import HeroCover from "@components/layout/HeroCover.astro";
+import { homeConfig } from "@/config";
+import { createHeroPuzzleLayout } from "@/utils/home-hero-motion";
+
+const title = homeConfig.displayName || homeConfig.name;
+const puzzle = createHeroPuzzleLayout();
+---
+
+<section class="home-hero home-hero--cover-only" id="home-hero" data-home-hero aria-label="首页封面">
+	<h1 class="sr-only">{title}</h1>
+	<HeroCover title={title} puzzleViewBox={puzzle.viewBox} />
+	<a class="home-hero__enter" href="#home-data-layer" data-cover-enter>进入博客</a>
+</section>
+
+<script>
+	import { bindHomeLayer } from "@/utils/home-lifecycle";
+	import { mountCoverFlip } from "@/utils/home-cover-flip-controller";
+
+	let cleanup: (() => void) | undefined;
+	bindHomeLayer("hero", {
+		media: "(min-width: 769px)",
+		boot: () => { cleanup = mountCoverFlip(); },
+		teardown: () => { cleanup?.(); cleanup = undefined; },
+	});
+</script>

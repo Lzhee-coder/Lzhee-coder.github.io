@@ -421,8 +421,7 @@ html:has(.home-hero) #top-row {
 
 /* 同一浏览器会话返回首页时，不再遮住已进入的内容。 */
 :root[data-blog-cover-seen="1"] .home-hero--cover-only {
-	visibility: hidden;
-	pointer-events: none;
+	display: none;
 }
 
 @media (min-width: 769px) {

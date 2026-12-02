@@ -19,8 +19,13 @@ const puzzle = createHeroPuzzleLayout();
 
 	let cleanup: (() => void) | undefined;
 	bindHomeLayer("hero", {
-		media: "(min-width: 769px)",
-		boot: () => { cleanup = mountCoverFlip(); },
+		boot: () => {
+			const desktop = window.matchMedia("(min-width: 769px)");
+			let dispose = mountCoverFlip();
+			const restart = () => { dispose(); dispose = mountCoverFlip(); };
+			desktop.addEventListener("change", restart);
+			cleanup = () => { desktop.removeEventListener("change", restart); dispose(); };
+		},
 		teardown: () => { cleanup?.(); cleanup = undefined; },
 	});
 </script>

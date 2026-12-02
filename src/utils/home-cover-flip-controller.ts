@@ -6,11 +6,20 @@ export function mountCoverFlip(): () => void {
 	const stage = document.querySelector<HTMLElement>(".home-cover-stage");
 	const content = document.querySelector<HTMLElement>(".home-content");
 	const enter = hero?.querySelector<HTMLAnchorElement>("[data-cover-enter]");
-	if (!hero || !stage || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+	if (!hero || !stage) {
 		return () => {};
 	}
 	if (document.documentElement.dataset.blogCoverSeen === "1") {
 		return () => {};
+	}
+	if (!window.matchMedia("(min-width: 769px)").matches || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+		const remember = () => {
+			try { sessionStorage.setItem("blog-cover-seen", "1"); } catch { /* 存储不可用时不影响浏览 */ }
+		};
+		const onScroll = () => { if (hero.getBoundingClientRect().bottom <= 0) remember(); };
+		enter?.addEventListener("click", remember);
+		window.addEventListener("scroll", onScroll, { passive: true });
+		return () => { enter?.removeEventListener("click", remember); window.removeEventListener("scroll", onScroll); };
 	}
 	const cards = gsap.utils.toArray<HTMLElement>(
 		"[data-hero-cover-card]",

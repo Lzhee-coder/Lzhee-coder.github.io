@@ -15,10 +15,13 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Unpack blog source
+      - name: Unpack blog source and load Markdown posts
         run: |
           cat blog-release/source.zip.part* > /tmp/blog-source.zip
           unzip -q /tmp/blog-source.zip -d blog-release/source
+          rm -rf blog-release/source/src/content/my-posts
+          mkdir -p blog-release/source/src/content/my-posts
+          cp -R blog-posts/. blog-release/source/src/content/my-posts/
       - uses: actions/setup-node@v4
         with:
           node-version: 22

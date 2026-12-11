@@ -192,12 +192,25 @@
   const readingProgress = document.querySelector(".reading-progress");
   const articleBody = document.querySelector(".article-body");
   if (readingProgress && articleBody) {
+    const tocDetails = document.querySelector(".article-toc details");
+    if (tocDetails && matchMedia("(max-width: 1279px)").matches) tocDetails.open = false;
+    const tocLinks = [...document.querySelectorAll(".article-toc__link")];
+    const sections = tocLinks.map(link => document.getElementById(link.getAttribute("href").slice(1)));
     let progressFrame = 0;
     const updateProgress = () => {
       progressFrame = 0;
       const articleEnd = articleBody.getBoundingClientRect().bottom + window.scrollY;
       const scrollable = articleEnd - window.innerHeight;
       readingProgress.value = scrollable <= 0 ? 100 : Math.min(100, Math.max(0, window.scrollY / scrollable * 100));
+      let current = -1;
+      sections.forEach((section, index) => {
+        if (section && section.getBoundingClientRect().top <= 220) current = index;
+      });
+      if (readingProgress.value >= 99.9 && sections.length) current = sections.length - 1;
+      tocLinks.forEach((link, index) => {
+        if (index === current) link.setAttribute("aria-current", "location");
+        else link.removeAttribute("aria-current");
+      });
     };
     const scheduleProgress = () => {
       if (!progressFrame) progressFrame = requestAnimationFrame(updateProgress);

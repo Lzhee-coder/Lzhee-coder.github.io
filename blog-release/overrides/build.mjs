@@ -84,7 +84,15 @@ export async function buildBlog({ root, contentDir = join(root, 'src/content/my-
   await emit('index.html', home);
   await emit('activity-data.js', `window.BLOG_ACTIVITY = ${JSON.stringify(posts.map(p => ({ date: p.date, title: p.title, url: urlFor(p) }))).replaceAll('<', '\\u003c')};`);
   for (const p of posts) {
-    const body = `<progress class="reading-progress" max="100" value="0" aria-label="文章阅读进度"></progress><main class="reading"><a class="back-link" href="../../list/">← 返回文章</a><header class="reading-header"><h1>${esc(p.title)}</h1><div class="article-meta"><div class="article-meta__row"><span class="article-meta__label">文章信息</span><div class="article-meta__details"><time datetime="${esc(p.date)}">${esc(p.date)}</time><span class="article-meta__category">${esc(p.category)}</span>${p.tags.map(t => `<span class="article-meta__tag">${esc(t)}</span>`).join('')}</div></div>${p.description ? `<div class="article-meta__row"><span class="article-meta__label">文章简介</span><p class="reading-intro">${esc(p.description)}</p></div>` : ''}</div></header><article class="article-body">${p.html}</article></main>`;
+    const headings = [];
+    const articleHtml = p.html.replace(/<h([23])>([\s\S]*?)<\/h\1>/g, (_, level, content) => {
+      const id = `section-${headings.length + 1}`;
+      const label = sanitize(content, { allowedTags: [], allowedAttributes: {} });
+      headings.push({ id, level, label });
+      return `<h${level} id="${id}">${content}</h${level}>`;
+    });
+    const toc = headings.length ? `<aside class="article-toc" aria-label="文章目录"><details open><summary>文章目录</summary><nav class="article-toc__list" aria-label="文章章节">${headings.map(h => `<a href="#${h.id}" class="article-toc__link article-toc__link--h${h.level}">${h.label}</a>`).join('')}</nav></details></aside>` : '';
+    const body = `<progress class="reading-progress" max="100" value="0" aria-label="文章阅读进度"></progress><main class="reading"><a class="back-link" href="../../list/">← 返回文章</a><header class="reading-header"><h1>${esc(p.title)}</h1><div class="article-meta"><div class="article-meta__row"><span class="article-meta__label">文章信息</span><div class="article-meta__details"><time datetime="${esc(p.date)}">${esc(p.date)}</time><span class="article-meta__category">${esc(p.category)}</span>${p.tags.map(t => `<span class="article-meta__tag">${esc(t)}</span>`).join('')}</div></div>${p.description ? `<div class="article-meta__row"><span class="article-meta__label">文章简介</span><p class="reading-intro">${esc(p.description)}</p></div>` : ''}</div></header>${toc}<article class="article-body">${articleHtml}</article></main>`;
     await emit(`posts/${p.slug}/index.html`, layout(p.title, body, '../../'));
   }
   const wrap = (title, content) => layout(title, `<main class="page-content container"><h1>${title}</h1>${content}</main>`);

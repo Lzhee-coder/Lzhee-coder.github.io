@@ -23,7 +23,7 @@ test("builds Markdown, search and navigation, then removes newly private drafts"
     const contentDir = join(temp, "content");
     const outDir = join(temp, "dist");
     await mkdir(contentDir);
-    await writeFile(join(contentDir, "hello.md"), post("你好", "## 介绍\n\n只有正文出现的火星关键词\n\n<script>alert(1)</script>"));
+    await writeFile(join(contentDir, "hello.md"), post("你好", "## 介绍\n\n只有正文出现的火星关键词\n\n### 深入 **主题**\n\n## 介绍\n\n<script>alert(1)</script>"));
     await writeFile(join(contentDir, "draft.md"), post("隐藏草稿", "不公开的独特文字", "draft: true\n"));
     await writeFile(join(contentDir, "locked.md"), post("加密文章", "加密正文不能泄露", 'password: "secret"\n'));
     await buildBlog({ root, contentDir, outDir });
@@ -33,6 +33,11 @@ test("builds Markdown, search and navigation, then removes newly private drafts"
     assert.match(article, /<progress[^>]*class="reading-progress"[^>]*aria-label="文章阅读进度"/);
     assert.match(article, /class="article-meta"/);
     assert.match(article, /class="article-body"/);
+    assert.match(article, /href="#section-1"[^>]*>介绍<\/a>/);
+    assert.match(article, /href="#section-2"[^>]*>深入 主题<\/a>/);
+    assert.match(article, /href="#section-3"[^>]*>介绍<\/a>/);
+    assert.match(article, /<h2 id="section-1">介绍<\/h2>/);
+    assert.match(article, /<h3 id="section-2">深入 <strong>主题<\/strong><\/h3>/);
     assert.doesNotMatch(article, /<script>alert\(1\)<\/script>/);
     assert.match(index, /火星关键词/);
     assert.doesNotMatch(index, /隐藏草稿|不公开的独特文字|加密文章|加密正文不能泄露/);

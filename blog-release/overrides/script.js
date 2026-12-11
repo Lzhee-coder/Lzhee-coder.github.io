@@ -208,6 +208,7 @@
       });
       if (readingProgress.value >= 99.9 && sections.length) current = sections.length - 1;
       tocLinks.forEach((link, index) => {
+        link.classList.toggle("is-read", index < current);
         if (index === current) link.setAttribute("aria-current", "location");
         else link.removeAttribute("aria-current");
       });

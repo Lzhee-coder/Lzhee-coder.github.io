@@ -33,6 +33,7 @@ test("builds Markdown, search and navigation, then removes newly private drafts"
     assert.match(article, /<progress[^>]*class="reading-progress"[^>]*aria-label="文章阅读进度"/);
     assert.match(article, /class="article-meta"/);
     assert.match(article, /class="article-body"/);
+    assert.match(article, /class="article-toc__root"[^>]*>你好<\/a>/);
     assert.match(article, /href="#section-1"[^>]*>介绍<\/a>/);
     assert.match(article, /href="#section-2"[^>]*>深入 主题<\/a>/);
     assert.match(article, /href="#section-3"[^>]*>介绍<\/a>/);

@@ -22,6 +22,10 @@ jobs:
           rm -rf blog-release/source/src/content/my-posts
           mkdir -p blog-release/source/src/content/my-posts
           cp -R blog-posts/. blog-release/source/src/content/my-posts/
+          cp blog-release/overrides/build.mjs blog-release/source/scripts/build.mjs
+          cp blog-release/overrides/style.css blog-release/source/style.css
+          cp blog-release/overrides/script.js blog-release/source/script.js
+          cp blog-release/overrides/blog.test.mjs blog-release/source/tests/blog.test.mjs
       - uses: actions/setup-node@v4
         with:
           node-version: 22

@@ -199,10 +199,25 @@
     const tocList = document.querySelector(".article-toc__list");
     const tocMarker = document.querySelector(".article-toc__marker");
     const tocProgress = document.querySelector(".article-toc__progress");
-    let progressFrame = 0, lastTocIndex = -1;
+    const tocPanel = document.querySelector(".article-toc");
+    const tocRoot = document.querySelector(".article-toc__root");
+    const articleTitle = document.querySelector(".reading-header h1");
+    const articleMeta = document.querySelector(".article-meta");
+    const pageFooter = document.querySelector(".site-footer");
+    let progressFrame = 0, lastTocIndex = -1, lastDirectionY = window.scrollY;
     const updateProgress = () => {
       progressFrame = 0;
+      if (tocMarker && Math.abs(window.scrollY - lastDirectionY) > 3) {
+        tocMarker.classList.toggle("is-up", window.scrollY < lastDirectionY);
+        lastDirectionY = window.scrollY;
+      }
       const articleEnd = articleBody.getBoundingClientRect().bottom + window.scrollY;
+      if (tocPanel && matchMedia("(min-width: 1280px)").matches) {
+        const cardTop = articleMeta?.getBoundingClientRect().top ?? 128;
+        const fitTop = Math.max(16, window.innerHeight - tocPanel.offsetHeight - 24);
+        const footerLimit = (pageFooter?.getBoundingClientRect().top ?? Infinity) - tocPanel.offsetHeight - 24;
+        tocPanel.style.top = `${Math.max(0, Math.min(Math.max(128, cardTop), fitTop, footerLimit))}px`;
+      } else if (tocPanel) tocPanel.style.top = "";
       const scrollable = articleEnd - window.innerHeight;
       readingProgress.value = scrollable <= 0 ? 100 : Math.min(100, Math.max(0, window.scrollY / scrollable * 100));
       let current = -1;
@@ -210,18 +225,28 @@
         if (section && section.getBoundingClientRect().top <= 220) current = index;
       });
       if (readingProgress.value >= 99.9 && sections.length) current = sections.length - 1;
-      if (tocList && tocMarker && tocProgress && tocDetails?.open && current >= 0) {
-        const point = (link) => {
-          const dot = getComputedStyle(link, "::after");
+      if (tocList && tocMarker && tocProgress && tocDetails?.open && tocRoot && articleTitle && tocLinks.length) {
+        const point = (link, pseudo = "::after") => {
+          const dot = getComputedStyle(link, pseudo);
           return { x: link.offsetLeft + parseFloat(dot.left) + parseFloat(dot.width) / 2 + parseFloat(dot.borderLeftWidth), y: link.offsetTop + parseFloat(dot.top) + parseFloat(dot.height) / 2 + parseFloat(dot.borderTopWidth) };
         };
-        const first = point(tocLinks[0]), active = point(tocLinks[current]);
+        const track = [{ element: articleTitle, dot: point(tocRoot, "::before") }, ...sections.map((element, index) => ({ element, dot: point(tocLinks[index]) })).filter(item => item.element)];
+        const readingAnchor = 220;
+        let active = track[0].dot;
+        for (let i = 1; i < track.length; i++) {
+          const a = track[i - 1], b = track[i];
+          const from = a.element.getBoundingClientRect().top, to = b.element.getBoundingClientRect().top;
+          const ratio = Math.min(1, Math.max(0, (readingAnchor - from) / Math.max(1, to - from)));
+          active = { x: a.dot.x + (b.dot.x - a.dot.x) * ratio, y: a.dot.y + (b.dot.y - a.dot.y) * ratio };
+          if (ratio < 1) break;
+        }
+        const first = point(tocLinks[0]);
         tocMarker.style.transform = `translate(${active.x}px, ${active.y}px) translate(-50%, -50%)`;
         tocMarker.style.opacity = "1";
         tocProgress.style.left = `${first.x}px`;
         tocProgress.style.top = `${first.y}px`;
         tocProgress.style.height = `${Math.max(0, active.y - first.y)}px`;
-        if (current !== lastTocIndex) {
+        if (current >= 0 && current !== lastTocIndex) {
           const item = tocLinks[current], top = item.offsetTop, bottom = top + item.offsetHeight;
           if (top < tocList.scrollTop || bottom > tocList.scrollTop + tocList.clientHeight) {
             tocList.scrollTo({ top: Math.max(0, top - tocList.clientHeight / 2), behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });

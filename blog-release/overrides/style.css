@@ -367,25 +367,27 @@ body { background:var(--paper); }
 .article-toc { --toc-accent:#69c8dc; margin-top:2rem; padding:.8rem 1rem; border:1px solid var(--border); border-radius:10px; background:var(--code-bg); font-size:.8rem; line-height:1.5; }
 :root[data-theme="light"] .article-toc { --toc-accent:#087e9b; }
 .article-toc summary { color:var(--ink); font-size:.95rem; font-weight:700; cursor:pointer; }
-.article-toc__list { display:flex; flex-direction:column; max-height:55vh; margin-top:.9rem; overflow:auto; }
+.article-toc__list { position:relative; display:flex; flex-direction:column; max-height:55vh; margin-top:.9rem; overflow:auto; }
+.article-toc__progress { position:absolute; z-index:1; width:2px; height:0; margin-left:-1px; background:var(--toc-accent); pointer-events:none; transition:height .32s cubic-bezier(.22,1,.36,1); }
+.article-toc__marker { position:absolute; z-index:3; top:0; left:0; width:.6rem; height:.6rem; border:2px solid var(--toc-accent); border-radius:50%; background:var(--toc-accent); box-shadow:inset 0 0 0 2px var(--paper); opacity:0; pointer-events:none; transition:transform .32s cubic-bezier(.22,1,.36,1), opacity .14s ease; }
 .article-toc__root { position:relative; display:block; padding:.1rem .2rem .5rem 1.25rem; overflow:hidden; color:var(--ink); font-weight:700; text-overflow:ellipsis; white-space:nowrap; }
 .article-toc__root::before { position:absolute; top:.47rem; left:.12rem; width:.55rem; height:.55rem; border-radius:50%; background:var(--toc-accent); content:""; }
 .article-toc__root::after { position:absolute; top:1rem; left:.39rem; width:.9rem; height:.9rem; border-left:1px solid var(--toc-accent); border-bottom:1px solid var(--toc-accent); border-radius:0 0 0 .4rem; content:""; }
-.article-toc__link { position:relative; display:block; min-height:2.2rem; padding:.42rem .2rem .42rem 2.15rem; color:var(--muted); overflow-wrap:anywhere; }
+.article-toc__link { position:relative; display:block; min-height:2.2rem; padding:.42rem .2rem .42rem 2.15rem; color:var(--muted); overflow-wrap:anywhere; transition:color .2s ease; }
 .article-toc__link::before { position:absolute; top:0; bottom:0; left:1.19rem; border-left:2px dashed var(--border); content:""; }
-.article-toc__link::after { position:absolute; top:.75rem; left:.92rem; width:.56rem; height:.56rem; border:2px solid var(--muted); border-radius:50%; background:var(--paper); content:""; }
+.article-toc__link::after { position:absolute; z-index:2; top:.75rem; left:.92rem; width:.56rem; height:.56rem; border:2px solid var(--muted); border-radius:50%; background:var(--paper); content:""; }
 .article-toc__link:last-child::before { bottom:calc(100% - 1rem); }
 .article-toc__link--h3 { padding-left:2.9rem; font-size:.76rem; }
 .article-toc__link--h3::after { left:1.67rem; }
 .article-toc__link:hover { color:var(--ink); }
-.article-toc__link.is-read::before { border-color:var(--toc-accent); }
-.article-toc__link.is-read::after { border-color:var(--toc-accent); }
+.article-toc__link.is-read::after { border-color:var(--toc-accent); transition:border-color .2s ease; }
 .article-toc__link[aria-current="location"] { color:var(--toc-accent); font-weight:700; }
-.article-toc__link[aria-current="location"]::after { border-color:var(--toc-accent); background:var(--toc-accent); box-shadow:inset 0 0 0 2px var(--paper); }
+.article-toc__link[aria-current="location"]::after { border-color:var(--toc-accent); }
 .article-body h2[id],.article-body h3[id] { scroll-margin-top:6.5rem; }
 @media(min-width:1280px) {
-  .article-toc { position:fixed; top:11rem; right:1.25rem; z-index:3; width:min(12rem, calc((100vw - 55rem) / 2 - 2.25rem)); max-height:70vh; margin:0; border:0; background:transparent; }
+  .article-toc { position:fixed; top:11rem; left:calc(50% + 27.5rem + 1.5rem); z-index:3; width:min(18rem, calc(50vw - 29rem - 1rem)); max-height:70vh; margin:0; padding:0; border:0; background:transparent; }
 }
+@media(prefers-reduced-motion:reduce) { .article-toc__marker,.article-toc__progress,.article-toc__link,.article-toc__link::after { transition:none; } }
 @media(max-width:600px) {
   .reading { width:calc(100% - 2rem); margin:3.8rem auto 5rem; font-size:.95rem; }
   .reading-header h1 { margin-bottom:1.8rem; font-size:1.85rem; }

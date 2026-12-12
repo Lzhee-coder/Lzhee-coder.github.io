@@ -196,7 +196,10 @@
     if (tocDetails && matchMedia("(max-width: 1279px)").matches) tocDetails.open = false;
     const tocLinks = [...document.querySelectorAll(".article-toc__link")];
     const sections = tocLinks.map(link => document.getElementById(link.getAttribute("href").slice(1)));
-    let progressFrame = 0;
+    const tocList = document.querySelector(".article-toc__list");
+    const tocMarker = document.querySelector(".article-toc__marker");
+    const tocProgress = document.querySelector(".article-toc__progress");
+    let progressFrame = 0, lastTocIndex = -1;
     const updateProgress = () => {
       progressFrame = 0;
       const articleEnd = articleBody.getBoundingClientRect().bottom + window.scrollY;
@@ -207,17 +210,40 @@
         if (section && section.getBoundingClientRect().top <= 220) current = index;
       });
       if (readingProgress.value >= 99.9 && sections.length) current = sections.length - 1;
+      if (tocList && tocMarker && tocProgress && tocDetails?.open && current >= 0) {
+        const point = (link) => {
+          const dot = getComputedStyle(link, "::after");
+          return { x: link.offsetLeft + parseFloat(dot.left) + parseFloat(dot.width) / 2 + parseFloat(dot.borderLeftWidth), y: link.offsetTop + parseFloat(dot.top) + parseFloat(dot.height) / 2 + parseFloat(dot.borderTopWidth) };
+        };
+        const first = point(tocLinks[0]), active = point(tocLinks[current]);
+        tocMarker.style.transform = `translate(${active.x}px, ${active.y}px) translate(-50%, -50%)`;
+        tocMarker.style.opacity = "1";
+        tocProgress.style.left = `${first.x}px`;
+        tocProgress.style.top = `${first.y}px`;
+        tocProgress.style.height = `${Math.max(0, active.y - first.y)}px`;
+        if (current !== lastTocIndex) {
+          const item = tocLinks[current], top = item.offsetTop, bottom = top + item.offsetHeight;
+          if (top < tocList.scrollTop || bottom > tocList.scrollTop + tocList.clientHeight) {
+            tocList.scrollTo({ top: Math.max(0, top - tocList.clientHeight / 2), behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+          }
+        }
+      } else if (tocMarker && tocProgress && current < 0) {
+        tocMarker.style.opacity = "0";
+        tocProgress.style.height = "0px";
+      }
       tocLinks.forEach((link, index) => {
         link.classList.toggle("is-read", index < current);
         if (index === current) link.setAttribute("aria-current", "location");
         else link.removeAttribute("aria-current");
       });
+      lastTocIndex = current;
     };
     const scheduleProgress = () => {
       if (!progressFrame) progressFrame = requestAnimationFrame(updateProgress);
     };
     window.addEventListener("scroll", scheduleProgress, { passive: true });
     window.addEventListener("resize", scheduleProgress);
+    tocDetails?.addEventListener("toggle", scheduleProgress);
     if ("ResizeObserver" in window) new ResizeObserver(scheduleProgress).observe(articleBody);
     updateProgress();
   }
